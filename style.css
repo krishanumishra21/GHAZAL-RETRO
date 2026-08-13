@@ -1,0 +1,1317 @@
+/* 
+  Ghazalretro — Chandani Raat (चांदनी रात)
+  Theme: Deluxe Ambient Lounge (Deluxe Saloon inspired)
+  Immersive background visual with a floating bottom player capsule
+*/
+
+/* ─── Design Tokens ─── */
+:root {
+  --bg-dark: #010205;
+  --gold: #d4af37;
+  --gold-bright: #f4d068;
+  --gold-hover: #ffe484;
+  --gold-glow: rgba(212, 175, 55, 0.45);
+  --gold-subtle: rgba(212, 175, 55, 0.12);
+
+  --emerald: #1ebd54; /* Spotify Green */
+  --emerald-hover: #1ed760;
+  --emerald-glow: rgba(30, 215, 96, 0.35);
+
+  --ruby: #ff0033; /* YT Music Red */
+  --ruby-hover: #ff3366;
+  --ruby-glow: rgba(255, 0, 51, 0.35);
+
+  --amber-led: #ffa600;
+  --amber-glow: rgba(255, 166, 0, 0.35);
+
+  --cream: #f6eedb;
+  --ivory: #ede0c8;
+  --silver: #b5c4d6;
+  --dark-panel: rgba(10, 8, 20, 0.68);
+  --dark-drawer: rgba(6, 4, 12, 0.92);
+
+  --glass-bg: rgba(12, 9, 20, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+
+  --font-display: 'Rozha One', 'Yatra One', Georgia, serif;
+  --font-sans: 'Outfit', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition: all 0.35s var(--ease-smooth);
+}
+
+/* ─── Reset & Base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-dark);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ═══════════════════════════════════════════════════════
+   1. PHOTO BACKGROUND LAYER & STAGE
+   ═══════════════════════════════════════════════════════ */
+
+.background-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #020308;
+}
+
+/* Main Background Image */
+.bg-photo-layer {
+  position: absolute;
+  inset: -15px; /* Allowance for parallax drift */
+  background-image: url('chandani raat.png');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transition: transform 0.25s var(--ease-smooth);
+  will-change: transform;
+}
+
+/* Atmospheric Gradients */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 40%, transparent 0%, rgba(2, 3, 8, 0.3) 55%, rgba(1, 2, 5, 0.88) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.film-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.45;
+}
+
+/* Twinkling Stars */
+.star {
+  position: absolute;
+  background-color: #ffffff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  animation: twinkle var(--star-duration, 4s) infinite ease-in-out;
+  animation-delay: var(--star-delay, 0s);
+}
+
+.star.bright {
+  box-shadow: 0 0 6px rgba(220, 235, 255, 0.85), 0 0 10px rgba(200, 220, 255, 0.4);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.1; transform: scale(0.65); }
+  50% { opacity: 0.9; transform: scale(1.3); }
+}
+
+/* Floating Fireflies (Jugnoo) */
+.firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, rgba(255, 220, 100, 0.95) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  animation: firefly-float var(--ff-duration, 14s) infinite ease-in-out;
+  animation-delay: var(--ff-delay, 0s);
+  box-shadow: 0 0 8px rgba(255, 210, 80, 0.6), 0 0 16px rgba(255, 210, 80, 0.2);
+  opacity: 0;
+}
+
+@keyframes firefly-float {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  15% { opacity: 0.8; transform: translate(20px, -25px) scale(1); }
+  35% { opacity: 0.4; transform: translate(-30px, -55px) scale(0.85); }
+  55% { opacity: 0.9; transform: translate(35px, -85px) scale(1.15); }
+  75% { opacity: 0.35; transform: translate(-20px, -115px) scale(0.75); }
+  90% { opacity: 0.7; transform: translate(15px, -145px) scale(0.95); }
+  100% { opacity: 0; transform: translate(0, -170px) scale(0.45); }
+}
+
+/* Ambient glow points overlaying key lighting areas in photo */
+.lantern-glow-point {
+  position: absolute;
+  left: 20%;
+  bottom: 25%;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(255, 170, 30, 0.25) 0%, rgba(255, 120, 0, 0.08) 50%, transparent 75%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+  animation: lantern-flare 4s infinite ease-in-out alternate;
+}
+
+.moon-glow-point {
+  position: absolute;
+  right: 28%;
+  top: 15%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(255, 250, 220, 0.18) 0%, rgba(255, 235, 180, 0.06) 45%, transparent 75%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  animation: moon-halo 8s infinite ease-in-out alternate;
+}
+
+@keyframes lantern-flare {
+  0% { transform: scale(0.95) translate(0, 0); opacity: 0.8; }
+  50% { transform: scale(1.05) translate(2px, -2px); opacity: 1; }
+  100% { transform: scale(0.98) translate(-1px, 1px); opacity: 0.9; }
+}
+
+@keyframes moon-halo {
+  0% { transform: scale(0.97); opacity: 0.75; }
+  100% { transform: scale(1.06); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   2. APP CONTAINER & HEADER
+   ═══════════════════════════════════════════════════════ */
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  z-index: 10;
+  position: relative;
+  transition: opacity 0.5s var(--ease-smooth);
+}
+
+/* Top Header Bar */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2rem;
+  z-index: 20;
+  animation: fade-slide-down 0.6s var(--ease-out-expo) both;
+}
+
+@keyframes fade-slide-down {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Left side header information */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.time-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(10, 8, 20, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.3rem 0.8rem;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #a5f3fc; /* cyan-100 */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #22d3ee;
+  border-radius: 50%;
+  position: relative;
+}
+
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid #22d3ee;
+  animation: pulse-live 1.8s infinite ease-out;
+}
+
+/* Right side header actions */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.glass-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(10, 8, 20, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  padding: 0.45rem 1rem;
+  border-radius: 99px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: var(--transition);
+  text-decoration: none;
+}
+
+.glass-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transform: translateY(-1.5px);
+}
+
+.glass-pill-btn.active {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.glass-pill-btn.icon-only {
+  padding: 0.45rem;
+  border-radius: 50%;
+}
+
+.glass-pill-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 99px;
+  margin-left: 2px;
+}
+
+/* Brand specific pill colors */
+.spotify-pill:hover {
+  background: var(--emerald-glow);
+  border-color: var(--emerald);
+  color: #ffffff;
+}
+
+.ytmusic-pill:hover {
+  background: var(--ruby-glow);
+  border-color: var(--ruby);
+  color: #ffffff;
+}
+
+.brand-pill-icon {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+/* ═══════════════════════════════════════════════════════
+   3. HERO CENTER DISPLAY (Deluxe Saloon style)
+   ═══════════════════════════════════════════════════════ */
+
+.player-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.hero-center-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2.2rem;
+  width: 100%;
+  max-width: 640px;
+}
+
+/* Center Titles */
+.hero-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: hero-fade-in 0.8s var(--ease-out-expo) both;
+}
+
+@keyframes hero-fade-in {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-title-hindi {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 6.5rem);
+  color: #ffffff;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 255, 255, 0.08);
+}
+
+.hero-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--gold-bright);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+/* Floating Banners Stack */
+.hero-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 480px;
+  animation: hero-fade-in 0.8s var(--ease-out-expo) both;
+  animation-delay: 0.15s;
+}
+
+.banner-card {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(12, 10, 22, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  transition: var(--transition);
+}
+
+.banner-card:hover {
+  transform: translateY(-2.5px);
+  background: rgba(18, 15, 30, 0.52);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+}
+
+/* Specific banner accents */
+.banner-whatsapp {
+  border-left: 3px solid var(--emerald);
+}
+
+.banner-whatsapp:hover {
+  border-left-color: var(--emerald-hover);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 15px rgba(30, 215, 96, 0.06);
+}
+
+.banner-library-trigger {
+  border-left: 3px solid var(--gold);
+  cursor: pointer;
+}
+
+.banner-library-trigger:hover {
+  border-left-color: var(--gold-hover);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 15px rgba(212, 175, 55, 0.06);
+}
+
+.banner-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  margin-right: 1rem;
+  flex-shrink: 0;
+}
+
+.banner-whatsapp .banner-icon {
+  color: var(--emerald-hover);
+  width: 20px;
+  height: 20px;
+}
+
+.banner-library-trigger .banner-icon {
+  color: var(--gold-bright);
+  width: 18px;
+  height: 18px;
+}
+
+.banner-content {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  margin-right: 0.85rem;
+}
+
+.banner-title {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-subtitle {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--silver);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner-btn {
+  padding: 0.38rem 0.95rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 99px;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-green {
+  background: var(--emerald);
+  color: #ffffff;
+}
+
+.btn-green:hover {
+  background: var(--emerald-hover);
+  transform: scale(1.05);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: #0b0813;
+}
+
+.btn-gold:hover {
+  background: var(--gold-hover);
+  transform: scale(1.05);
+}
+
+/* Couplet / Sher Display */
+.sher-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-style: italic;
+  animation: hero-fade-in 0.8s var(--ease-out-expo) both;
+  animation-delay: 0.3s;
+}
+
+.sher-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--cream);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  font-family: Georgia, serif;
+}
+
+.sher-line {
+  display: block;
+}
+
+.sher-poet {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--gold-bright);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+
+/* ═══════════════════════════════════════════════════════
+   4. FLOATING BOTTOM PLAYER BAR (Capsule Dock style)
+   ═══════════════════════════════════════════════════════ */
+
+.bottom-player-bar-wrapper {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0 1.25rem;
+  pointer-events: none; /* Let background events pass, but components override */
+  animation: player-fade-up 0.8s var(--ease-out-expo) both;
+}
+
+@keyframes player-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bottom-player-bar {
+  pointer-events: auto; /* Re-enable pointer events for the player bar */
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.4rem 1.3rem 1.4rem; /* Additional bottom padding for absolute seek bar */
+  border-radius: 99px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Left segment (Artwork, Metadata) */
+.player-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.player-artwork-wrapper {
+  flex-shrink: 0;
+}
+
+.player-artwork-wrapper .vinyl-record {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #222 0%, #000 100%);
+  position: relative;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-artwork-wrapper .vinyl-thumbnail {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: spin 16s linear infinite;
+  animation-play-state: paused;
+  opacity: 0.85;
+}
+
+.playing .player-artwork-wrapper .vinyl-thumbnail {
+  animation-play-state: running;
+}
+
+.player-artwork-wrapper .vinyl-label {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-artwork-wrapper .vinyl-center-hole {
+  width: 4px;
+  height: 4px;
+  background: #000;
+  border-radius: 50%;
+}
+
+.player-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.track-title-container {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.player-meta .track-title {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.player-meta .track-artist {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  color: var(--silver);
+  margin-top: 1px;
+}
+
+/* Center segment (Buttons) */
+.player-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 1rem;
+}
+
+.radio-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.radio-btn {
+  background: transparent;
+  border: none;
+  color: var(--silver);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.radio-btn:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.radio-btn.sub-btn {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.radio-btn.sub-btn.active {
+  color: var(--gold-bright);
+}
+
+.radio-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Central Main Play/Pause Button */
+.radio-btn.play-btn {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, #ffe066 0%, var(--gold) 100%);
+  color: #05040a;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s var(--ease-smooth);
+}
+
+.radio-btn.play-btn:hover {
+  background: linear-gradient(135deg, #ffffff 0%, var(--gold-bright) 100%);
+  color: #000000;
+  transform: scale(1.08);
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.7), 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.radio-btn.play-btn:active {
+  transform: scale(0.95);
+}
+
+.radio-btn.play-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.player-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.player-right .fav-btn {
+  color: rgba(255,255,255,0.4);
+}
+
+.player-right .fav-btn:hover,
+.player-right .fav-btn.active {
+  color: #ff4757;
+}
+
+.player-right .fav-btn.active svg {
+  fill: #ff4757;
+}
+
+.volume-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 110px;
+}
+
+.vol-btn {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.vol-btn:hover {
+  color: #ffffff;
+}
+
+.vol-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+#volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+#volume-slider::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 4px;
+  border-radius: 99px;
+}
+
+#volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #ffffff;
+  border: 2px solid var(--gold);
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  margin-top: -4px;
+  box-shadow: 0 0 8px var(--gold-glow);
+  transition: transform 0.15s ease;
+}
+
+#volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+/* Bottom seekbar integrated inside capsule player */
+.bottom-player-bar .timeline-container {
+  position: absolute;
+  bottom: 4px;
+  left: 2rem;
+  right: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bottom-player-bar .timeline-container #progress-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+  transition: height 0.15s ease;
+}
+
+.bottom-player-bar .timeline-container #progress-slider:hover {
+  height: 5px;
+}
+
+.bottom-player-bar .timeline-container #progress-slider::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.bottom-player-bar .timeline-container #progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #ffffff;
+  border: 2px solid var(--gold);
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  margin-top: -3.5px;
+  box-shadow: 0 0 8px var(--gold-glow);
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.bottom-player-bar .timeline-container #progress-slider:hover::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.bottom-player-bar .timeline-container .time-readout {
+  display: none; /* Hide numeric readouts in capsule mode for cleaner look */
+}
+
+/* ═══════════════════════════════════════════════════════
+   5. SLIDE-OUT GHAZAL TREASURY LIBRARY DRAWER
+   ═══════════════════════════════════════════════════════ */
+
+.library-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 95;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-smooth);
+}
+
+.library-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.library-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 92vw);
+  background: var(--dark-drawer);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem;
+  gap: 1.2rem;
+  transform: translateX(100%);
+  transition: transform 0.45s var(--ease-out-expo);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.8);
+  border-left: 1px solid var(--glass-border);
+}
+
+.library-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--gold-bright);
+}
+
+.drawer-title h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+
+.drawer-title svg {
+  width: 22px;
+  height: 22px;
+  color: var(--gold);
+}
+
+.close-drawer-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--silver);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.close-drawer-btn:hover {
+  color: var(--cream);
+  border-color: var(--gold);
+  transform: rotate(90deg);
+}
+
+/* Search Box */
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  width: 16px;
+  height: 16px;
+  color: var(--silver);
+  pointer-events: none;
+}
+
+#library-search {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 12px;
+  padding: 0.75rem 2.5rem 0.75rem 2.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--cream);
+  transition: var(--transition);
+}
+
+#library-search:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 12px var(--gold-subtle);
+}
+
+.clear-search-btn {
+  position: absolute;
+  right: 0.8rem;
+  background: transparent;
+  border: none;
+  color: var(--silver);
+  cursor: pointer;
+}
+
+/* Artist Filter Tabs */
+.artist-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+}
+
+.artist-tabs::-webkit-scrollbar {
+  height: 3px;
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--silver);
+  padding: 0.4rem 0.85rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.tab-btn:hover {
+  color: var(--cream);
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.tab-btn.active {
+  background: var(--gold);
+  color: #080510;
+  border-color: var(--gold-bright);
+  font-weight: 600;
+}
+
+/* Scrollable Ghazal List */
+.ghazal-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-right: 0.2rem;
+}
+
+.ghazal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.ghazal-item:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 175, 55, 0.25);
+  transform: translateX(-3px);
+}
+
+.ghazal-item.active {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(180, 140, 30, 0.3) 100%);
+  border-color: var(--gold);
+}
+
+.item-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ghazal-item.active .item-title {
+  color: var(--gold-bright);
+}
+
+.item-artist {
+  font-size: 0.72rem;
+  color: var(--silver);
+  margin-top: 2px;
+}
+
+.item-play-icon {
+  color: var(--gold);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ghazal-item:hover .item-play-icon,
+.ghazal-item.active .item-play-icon {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════
+   6. ZEN MODE & HINTS
+   ═══════════════════════════════════════════════════════ */
+
+body.zen-mode .app-container {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.zen-mode .app-container:hover {
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+.zen-hint {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(50px);
+  background: rgba(10, 8, 20, 0.75);
+  border: 1px solid var(--glass-border);
+  padding: 0.6rem 1.4rem;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.5s var(--ease-smooth);
+  z-index: 50;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+body.zen-mode .zen-hint {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══════════════════════════════════════════════════════
+   7. RESPONSIVE DESIGN
+   ═══════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 1rem;
+  }
+  
+  .time-display {
+    font-size: 1rem;
+  }
+  
+  .live-indicator {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.65rem;
+  }
+
+  .header-actions .music-brand-btn {
+    display: none; /* Hide brand links on narrow screens */
+  }
+
+  .glass-pill-btn span:not(.badge) {
+    display: none; /* Icon only for control buttons on mobile */
+  }
+
+  .glass-pill-btn {
+    padding: 0.45rem;
+    border-radius: 50%;
+  }
+
+  .hero-title-hindi {
+    font-size: clamp(3rem, 12vw, 4.5rem);
+  }
+
+  .hero-banners {
+    max-width: 100%;
+  }
+
+  .banner-card {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .banner-icon-wrapper {
+    width: 32px;
+    height: 32px;
+    margin-right: 0.75rem;
+  }
+
+  .banner-title {
+    font-size: 0.75rem;
+  }
+
+  .banner-subtitle {
+    font-size: 0.62rem;
+  }
+
+  .banner-btn {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.65rem;
+  }
+
+  /* Bottom Player Bar mobile adaptations */
+  .bottom-player-bar {
+    border-radius: 20px;
+    flex-direction: column;
+    padding: 0.85rem 1rem 1.6rem 1rem;
+    gap: 0.85rem;
+  }
+
+  .player-left {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .player-center {
+    width: 100%;
+    margin: 0;
+  }
+
+  .player-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .volume-container {
+    max-width: 160px;
+    width: 100%;
+  }
+
+  #volume-slider {
+    width: 100%;
+    flex: 1;
+  }
+
+  .bottom-player-bar .timeline-container {
+    left: 1.25rem;
+    right: 1.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-title-hindi {
+    font-size: 2.6rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   8. SELECTION & SCROLLBAR THEMING
+   ═══════════════════════════════════════════════════════ */
+
+::selection {
+  background: rgba(212, 175, 55, 0.25);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.3);
+}

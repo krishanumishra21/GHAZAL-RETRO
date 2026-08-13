@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghazalretro — Chandani Raat</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A nostalgic, ambient ghazal player set on a moonlit Indian balcony (Chandani Raat). Listen to 60 classic ghazals by Ghulam Ali, Jagjit Singh, and Mehdi Hassan.">
+  <meta name="author" content="Ghazalretro">
+  <meta name="theme-color" content="#010205">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Rozha+One&family=Yatra+One&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════ Realistic Photo Background Stage ═══════ -->
+  <div class="background-wrapper" id="bg-wrapper">
+    <!-- Main 4K Artwork Background -->
+    <div class="bg-photo-layer" id="bg-photo"></div>
+    
+    <!-- Warm Pulsing Glow over the photo's lantern (bottom-left) -->
+    <div class="lantern-glow-point" aria-hidden="true"></div>
+    
+    <!-- Moon halo glow overlay over the photo's moon -->
+    <div class="moon-glow-point" aria-hidden="true"></div>
+    
+    <!-- Starry sky twinkling overlay -->
+    <div id="stars-container" aria-hidden="true"></div>
+    
+    <!-- Floating Jugnoo (Fireflies) -->
+    <div id="fireflies-container" aria-hidden="true"></div>
+    
+    <!-- Floating golden dust particles canvas -->
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+    
+    <!-- Atmospheric overlays -->
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+  </div>
+
+  <!-- ═══════ Main Application Overlay ═══════ -->
+  <div class="app-container" id="app-container">
+    
+    <!-- Navigation Header (Deluxe Saloon style) -->
+    <header class="app-header">
+      <!-- Left: Clock -->
+      <div class="header-left">
+        <div class="time-display" id="clock-display">7:07 PM</div>
+      </div>
+
+      <!-- Right: Action Pills -->
+      <div class="header-actions">
+        <!-- External Links (Music Platform indicators) -->
+        <a href="https://spotify.com" target="_blank" class="glass-pill-btn music-brand-btn spotify-pill">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="brand-pill-icon"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.49 17.31c-.196.3-.585.393-.886.198-2.456-1.5-5.55-1.838-9.193-1.008-.343.08-.687-.134-.765-.477-.08-.344.135-.688.477-.766 4-1 7.42-.6 10.18.99.302.196.395.584.197.886zm1.464-3.26c-.247.4-.77.525-1.17.277-2.812-1.73-7.1-2.23-10.42-1.22-.45.137-.92-.12-.1058-.57-.138-.45.12-.92.57-.1058 3.8-1.15 8.52-.59 11.75 1.4.4.247.525.77.278 1.17zm.12-3.37C15.65 8.5 8.94 8.28 5.05 9.46c-.6.18-1.25-.17-1.43-.78-.18-.6.17-1.25.78-1.43 4.49-1.36 11.9-1.1 16.03 1.36.54.32.72 1.02.4 1.56-.32.55-1.02.73-1.56.41z"/></svg>
+          <span>Spotify</span>
+        </a>
+        <a href="https://music.youtube.com" target="_blank" class="glass-pill-btn music-brand-btn ytmusic-pill">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="brand-pill-icon"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 17.25c-2.9 0-5.25-2.35-5.25-5.25S9.1 6.75 12 6.75s5.25 2.35 5.25 5.25-2.35 5.25-5.25 5.25zm0-9c-2.07 0-3.75 1.68-3.75 3.75s1.68 3.75 3.75 3.75 3.75-1.68 3.75-3.75S14.07 8.25 12 8.25zm-1.5 5.5v-3.5l3 1.75-3 1.75z"/></svg>
+          <span>YT Music</span>
+        </a>
+
+        <!-- Ambient Night Sounds Toggle -->
+        <button class="glass-pill-btn" id="btn-ambient" title="Toggle Ambient Night Sounds">
+          <i data-lucide="sparkles" id="ambient-icon"></i>
+          <span>Ambience</span>
+        </button>
+
+
+
+        <!-- Zen Mode Toggle -->
+        <button class="glass-pill-btn icon-only" id="btn-zen" title="Zen Mode / Full Background View (Z)">
+          <i data-lucide="maximize-2"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Hero Typography & Banners (Deluxe Saloon style) -->
+    <main class="player-main">
+      <div class="hero-center-column">
+        <!-- Giant Hindi Title -->
+        <div class="hero-title-group">
+          <h1 class="hero-title-hindi">चाँदनी रात</h1>
+          <p class="hero-subtitle">GHAZALRETRO • CLASSIC GHAZALS LOUNGE</p>
+        </div>
+
+        <!-- Sher / Couplet Display (rotates famous couplets) -->
+        <div class="sher-display" id="sher-display">
+          <div class="sher-text" id="sher-text">
+            <span class="sher-line">दिल ढूँढता है फिर वही फ़ुर्सत के रात दिन</span>
+            <span class="sher-line">बैठे रहें तसव्वुर-ए-जानाँ किए हुए</span>
+          </div>
+          <div class="sher-poet" id="sher-poet">— फ़ैज़ अहमद फ़ैज़</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ═══════ Floating Bottom docked Player Bar (Deluxe Saloon style) ═══════ -->
+    <div class="bottom-player-bar-wrapper">
+      <!-- We keep the ID 'player-card' for JS selector compat -->
+      <div class="bottom-player-bar glass-panel" id="player-card">
+        
+        <!-- Left: Song details & Artwork -->
+        <div class="player-left">
+          <div class="player-artwork-wrapper">
+            <div class="vinyl-record" id="vinyl-disc">
+              <img src="" alt="Album Art" class="vinyl-thumbnail" id="vinyl-thumbnail">
+              <div class="vinyl-label">
+                <div class="vinyl-center-hole"></div>
+              </div>
+            </div>
+          </div>
+          <div class="player-meta">
+            <div class="track-title-container">
+              <span class="track-title" id="track-title">Tuning in...</span>
+            </div>
+            <span class="track-artist" id="track-artist">Ghazalretro Radio</span>
+            
+            <!-- Hidden / Minimal elements required for state selectors in JS -->
+            <div class="hidden-indicators" style="display:none;">
+              <span id="player-status-text">Now Playing</span>
+              <div class="led-light" id="status-led"></div>
+              <div class="music-wave" id="music-wave">
+                <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Playback Controls -->
+        <div class="player-center">
+          <div class="radio-controls">
+            <button class="radio-btn sub-btn" id="btn-shuffle" title="Toggle Shuffle Mode">
+              <i data-lucide="shuffle" id="shuffle-icon"></i>
+            </button>
+
+            <button class="radio-btn" id="btn-prev" aria-label="Previous Ghazal" title="Previous Ghazal (←)">
+              <i data-lucide="skip-back"></i>
+            </button>
+            
+            <button class="radio-btn play-btn" id="btn-play-pause" aria-label="Play/Pause" title="Play/Pause (Space)">
+              <i data-lucide="play" id="play-icon"></i>
+            </button>
+            
+            <button class="radio-btn" id="btn-next" aria-label="Next Ghazal" title="Next Ghazal (→)">
+              <i data-lucide="skip-forward"></i>
+            </button>
+
+            <button class="radio-btn sub-btn" id="btn-repeat" title="Toggle Repeat">
+              <i data-lucide="repeat" id="repeat-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Utility Controls (Favorites, Volume, Seek readouts) -->
+        <div class="player-right">
+          <button class="fav-btn" id="btn-fav" title="Save to Favorites">
+            <i data-lucide="heart" id="fav-icon"></i>
+          </button>
+          
+          <div class="volume-container">
+            <button class="vol-btn" id="btn-mute" aria-label="Mute Volume" title="Mute/Unmute (M)">
+              <i data-lucide="volume-2" id="volume-icon"></i>
+            </button>
+            <input type="range" id="volume-slider" min="0" max="100" value="100" aria-label="Adjust volume">
+          </div>
+        </div>
+
+        <!-- Timeline Progress Slider (stretches along the bottom of the player bar) -->
+        <div class="timeline-container">
+          <input type="range" id="progress-slider" min="0" max="100" value="0" aria-label="Seek track position">
+          <div class="time-readout">
+            <span id="time-current">0:00</span>
+            <span id="time-duration">0:00</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════ Slide-out Ghazal Treasury Library Drawer ═══════ -->
+  <div class="library-overlay" id="library-overlay" aria-hidden="true"></div>
+  <aside class="library-drawer glass-panel" id="library-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <i data-lucide="library"></i>
+        <h2>Ghazal Treasury</h2>
+      </div>
+      <button class="close-drawer-btn" id="btn-close-library" title="Close Library (Esc)">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="search-wrapper">
+      <i data-lucide="search" class="search-icon"></i>
+      <input type="text" id="library-search" placeholder="Search by title or artist..." autocomplete="off">
+      <button class="clear-search-btn" id="btn-clear-search" hidden>
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- Artist Filter Tabs -->
+    <div class="artist-tabs">
+      <button class="tab-btn active" data-filter="all">All (60)</button>
+      <button class="tab-btn" data-filter="Ghulam Ali">Ghulam Ali</button>
+      <button class="tab-btn" data-filter="Jagjit Singh">Jagjit Singh</button>
+      <button class="tab-btn" data-filter="Mehdi Hassan">Mehdi Hassan</button>
+      <button class="tab-btn" data-filter="favorites">★ Saved</button>
+    </div>
+
+    <!-- Scrollable Song List -->
+    <div class="ghazal-list" id="ghazal-list">
+      <!-- Dynamically populated via app.js -->
+    </div>
+  </aside>
+
+  <!-- ═══════ Zen Mode Floating Exit Hint ═══════ -->
+  <div class="zen-hint" id="zen-hint">
+    <span>Moonlit Balcony View • Press <strong>Z</strong> or click anywhere to exit</span>
+  </div>
+
+  <!-- Offscreen YouTube Player Container for API -->
+  <div id="yt-player-container" style="position: absolute; width: 1px; height: 1px; left: -9999px; top: -9999px; pointer-events: none; opacity: 0;">
+    <div id="youtube-player"></div>
+  </div>
+
+  <!-- Data -->
+  <script src="ghazals.js"></script>
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
